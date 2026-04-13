@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String          @id @default(uuid())
+  name      String?
+  email     String?         @unique
+  image     String?
+  visits    VisitSchedule[]
+}
+
+model Agent {
+  id         String     @id @default(uuid())
+  name       String
+  image      String
+  rating     String
+  properties Property[]
+}
+
+model Property {
+  id          String          @id @default(uuid())
+  title       String
+  price       String
+  address     String
+  description String
+  type        String          // FOR SALE, FOR RENT
+  badges      String[]        
+  images      String[]
+  beds        Int
+  baths       Int
+  sqft        Int
+  garage      Int
+  amenities   String[]
+  
+  agentId     String
+  agent       Agent           @relation(fields: [agentId], references: [id])
+  schedules   VisitSchedule[]
+}
+
+model VisitSchedule {
+  id          String    @id @default(uuid())
+  date        String    
+  time        String    
+  message     String?
+  status      String    @default("PENDING") 
+
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  
+  propertyId  String
+  property    Property  @relation(fields: [propertyId], references: [id])
+  
+  createdAt   DateTime  @default(now())
+}
